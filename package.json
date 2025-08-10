@@ -1,0 +1,30 @@
+{
+  "name": "local-help-map",
+  "version": "1.0.0",
+  "description": "A Progressive Web App for finding local helpers and reporting traffic issues",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8000 -c-1",
+    "dev": "npx http-server -p 8000 -c-1 -o",
+    "deploy": "firebase deploy",
+    "init-firebase": "firebase init",
+    "serve-firebase": "firebase serve"
+  },
+  "keywords": [
+    "pwa",
+    "emergency",
+    "help",
+    "traffic",
+    "map",
+    "local"
+  ],
+  "author": "Local Help Map Team",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "dependencies": {
+    "firebase-tools": "^12.0.0"
+  }
+}
+

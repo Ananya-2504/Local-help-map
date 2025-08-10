@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Help Map - Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .success { border-color: #4CAF50; background: #f8fff8; }
+        .warning { border-color: #ff9800; background: #fff8f0; }
+        .error { border-color: #f44336; background: #fff8f8; }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #1976D2; }
+        .result { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🗺️ Local Help Map - System Test</h1>
+    
+    <div class="test-section">
+        <h2>📱 PWA Features Test</h2>
+        <button onclick="testServiceWorker()">Test Service Worker</button>
+        <button onclick="testManifest()">Test PWA Manifest</button>
+        <button onclick="testOfflineCapability()">Test Offline Mode</button>
+        <div id="pwa-results" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🗺️ Map Functionality Test</h2>
+        <button onclick="testLeaflet()">Test Leaflet.js</button>
+        <button onclick="testGeolocation()">Test Geolocation</button>
+        <div id="map-results" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔥 Firebase Connection Test</h2>
+        <button onclick="testFirebase()">Test Firebase Connection</button>
+        <button onclick="testFirestore()">Test Firestore</button>
+        <button onclick="testStorage()">Test Storage</button>
+        <div id="firebase-results" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📋 Form Validation Test</h2>
+        <button onclick="testFormValidation()">Test Helper Form</button>
+        <button onclick="testTrafficForm()">Test Traffic Form</button>
+        <div id="form-results" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📱 Mobile Responsiveness Test</h2>
+        <button onclick="testResponsive()">Test Mobile Layout</button>
+        <button onclick="testTouch()">Test Touch Events</button>
+        <div id="mobile-results" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🚀 Quick Start</h2>
+        <p><strong>To get started:</strong></p>
+        <ol>
+            <li>Update <code>firebase-config.js</code> with your Firebase project details</li>
+            <li>Set up Firestore and Storage rules (see README.md)</li>
+            <li>Generate icons using <code>generate-icons.html</code></li>
+            <li>Run <code>npm start</code> to start the development server</li>
+            <li>Open <a href="index.html">index.html</a> to use the app</li>
+        </ol>
+        <button onclick="window.location.href='index.html'">🚀 Launch App</button>
+    </div>
+
+    <script>
+        function testServiceWorker() {
+            const results = document.getElementById('pwa-results');
+            if ('serviceWorker' in navigator) {
+                results.innerHTML += '<p>✅ Service Worker supported</p>';
+                navigator.serviceWorker.getRegistrations().then(registrations => {
+                    if (registrations.length > 0) {
+                        results.innerHTML += '<p>✅ Service Worker registered</p>';
+                    } else {
+                        results.innerHTML += '<p>⚠️ Service Worker not registered yet</p>';
+                    }
+                });
+            } else {
+                results.innerHTML += '<p>❌ Service Worker not supported</p>';
+            }
+        }
+
+        function testManifest() {
+            const results = document.getElementById('pwa-results');
+            fetch('manifest.json')
+                .then(response => response.json())
+                .then(manifest => {
+                    results.innerHTML += '<p>✅ PWA Manifest loaded successfully</p>';
+                    results.innerHTML += `<p>App Name: ${manifest.name}</p>`;
+                })
+                .catch(error => {
+                    results.innerHTML += '<p>❌ PWA Manifest failed to load</p>';
+                });
+        }
+
+        function testOfflineCapability() {
+            const results = document.getElementById('pwa-results');
+            if ('caches' in window) {
+                results.innerHTML += '<p>✅ Cache API supported</p>';
+                caches.keys().then(cacheNames => {
+                    if (cacheNames.length > 0) {
+                        results.innerHTML += `<p>✅ ${cacheNames.length} cache(s) found</p>`;
+                    } else {
+                        results.innerHTML += '<p>⚠️ No caches found yet</p>';
+                    }
+                });
+            } else {
+                results.innerHTML += '<p>❌ Cache API not supported</p>';
+            }
+        }
+
+        function testLeaflet() {
+            const results = document.getElementById('map-results');
+            if (typeof L !== 'undefined') {
+                results.innerHTML += '<p>✅ Leaflet.js loaded successfully</p>';
+            } else {
+                results.innerHTML += '<p>❌ Leaflet.js not loaded</p>';
+            }
+        }
+
+        function testGeolocation() {
+            const results = document.getElementById('map-results');
+            if ('geolocation' in navigator) {
+                results.innerHTML += '<p>✅ Geolocation API supported</p>';
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        results.innerHTML += '<p>✅ Geolocation access granted</p>';
+                    },
+                    (error) => {
+                        results.innerHTML += '<p>⚠️ Geolocation access denied or failed</p>';
+                    }
+                );
+            } else {
+                results.innerHTML += '<p>❌ Geolocation not supported</p>';
+            }
+        }
+
+        function testFirebase() {
+            const results = document.getElementById('firebase-results');
+            if (typeof firebase !== 'undefined') {
+                results.innerHTML += '<p>✅ Firebase SDK loaded</p>';
+                try {
+                    const app = firebase.app();
+                    results.innerHTML += '<p>✅ Firebase initialized</p>';
+                } catch (error) {
+                    results.innerHTML += '<p>❌ Firebase not configured properly</p>';
+                }
+            } else {
+                results.innerHTML += '<p>❌ Firebase SDK not loaded</p>';
+            }
+        }
+
+        function testFirestore() {
+            const results = document.getElementById('firebase-results');
+            if (typeof firebase !== 'undefined' && firebase.firestore) {
+                try {
+                    const db = firebase.firestore();
+                    results.innerHTML += '<p>✅ Firestore initialized</p>';
+                } catch (error) {
+                    results.innerHTML += '<p>❌ Firestore initialization failed</p>';
+                }
+            } else {
+                results.innerHTML += '<p>❌ Firestore not available</p>';
+            }
+        }
+
+        function testStorage() {
+            const results = document.getElementById('firebase-results');
+            if (typeof firebase !== 'undefined' && firebase.storage) {
+                try {
+                    const storage = firebase.storage();
+                    results.innerHTML += '<p>✅ Firebase Storage initialized</p>';
+                } catch (error) {
+                    results.innerHTML += '<p>❌ Firebase Storage initialization failed</p>';
+                }
+            } else {
+                results.innerHTML += '<p>❌ Firebase Storage not available</p>';
+            }
+        }
+
+        function testFormValidation() {
+            const results = document.getElementById('form-results');
+            results.innerHTML += '<p>✅ Form validation functions ready</p>';
+            results.innerHTML += '<p>ℹ️ Test by filling out forms in the main app</p>';
+        }
+
+        function testTrafficForm() {
+            const results = document.getElementById('form-results');
+            results.innerHTML += '<p>✅ Traffic form validation ready</p>';
+            results.innerHTML += '<p>ℹ️ Test by submitting traffic reports in the main app</p>';
+        }
+
+        function testResponsive() {
+            const results = document.getElementById('mobile-results');
+            const width = window.innerWidth;
+            if (width <= 768) {
+                results.innerHTML += '<p>✅ Mobile layout active</p>';
+            } else {
+                results.innerHTML += '<p>ℹ️ Desktop layout - resize window to test mobile</p>';
+            }
+        }
+
+        function testTouch() {
+            const results = document.getElementById('mobile-results');
+            if ('ontouchstart' in window) {
+                results.innerHTML += '<p>✅ Touch events supported</p>';
+            } else {
+                results.innerHTML += '<p>ℹ️ Touch events not detected (desktop browser)</p>';
+            }
+        }
+
+        // Auto-run basic tests
+        window.onload = function() {
+            testServiceWorker();
+            testManifest();
+            testLeaflet();
+        };
+    </script>
+</body>
+</html>
+

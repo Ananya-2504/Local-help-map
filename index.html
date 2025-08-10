@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2196F3">
+    <title>Local Help Map</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" href="icons/icon-192.png">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <h1>🗺️ Local Help Map</h1>
+            <div class="header-actions">
+                <button id="toggleView" class="btn btn-secondary">View: Helpers</button>
+                <button id="lowBandwidthToggle" class="btn btn-outline">📱 Low Bandwidth</button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="map">🗺️ Map</button>
+            <button class="nav-tab" data-tab="register">➕ Register Helper</button>
+            <button class="nav-tab" data-tab="traffic">🚦 Report Traffic</button>
+            <button class="nav-tab" data-tab="search">🔍 Search</button>
+        </nav>
+
+        <!-- Map Tab -->
+        <div id="map-tab" class="tab-content active">
+            <div class="map-controls">
+                <div class="filter-controls">
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="First Aid / Medical">🏥 First Aid / Medical</option>
+                        <option value="Mechanic / Electrician">🔧 Mechanic / Electrician</option>
+                        <option value="Food / Shelter">🍽️ Food / Shelter</option>
+                        <option value="Water / Transport">🚰 Water / Transport</option>
+                        <option value="Blood Donor">🩸 Blood Donor</option>
+                        <option value="Phone Charging / Power Backup">🔋 Phone Charging / Power</option>
+                        <option value="Traffic Issue">🚦 Traffic Issue</option>
+                    </select>
+                    <button id="refreshMap" class="btn btn-secondary">🔄 Refresh</button>
+                </div>
+            </div>
+            <div id="map" class="map-container"></div>
+            
+            <!-- Low Bandwidth List View -->
+            <div id="listView" class="list-view hidden">
+                <div class="list-header">
+                    <h3>Nearby Help</h3>
+                    <small>Low bandwidth mode - showing cached results</small>
+                </div>
+                <div id="helpList" class="help-list"></div>
+            </div>
+        </div>
+
+        <!-- Register Helper Tab -->
+        <div id="register-tab" class="tab-content">
+            <div class="form-container">
+                <h2>Register as Helper</h2>
+                <form id="helperForm" class="form">
+                    <div class="form-group">
+                        <label for="helperName">Name *</label>
+                        <input type="text" id="helperName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="helperCategory">Category *</label>
+                        <select id="helperCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="First Aid / Medical">🏥 First Aid / Medical</option>
+                            <option value="Mechanic / Electrician">🔧 Mechanic / Electrician</option>
+                            <option value="Food / Shelter">🍽️ Food / Shelter</option>
+                            <option value="Water / Transport">🚰 Water / Transport</option>
+                            <option value="Blood Donor">🩸 Blood Donor</option>
+                            <option value="Phone Charging / Power Backup">🔋 Phone Charging / Power Backup</option>
+                            <option value="Traffic Issue">🚦 Traffic Issue</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="availabilityHours">Availability Hours</label>
+                        <input type="text" id="availabilityHours" placeholder="e.g., 9 AM - 6 PM">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactInfo">Contact Info (Optional)</label>
+                        <input type="text" id="contactInfo" placeholder="Phone number or other contact">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Location</label>
+                        <div class="location-controls">
+                            <button type="button" id="detectLocation" class="btn btn-secondary">📍 Detect My Location</button>
+                            <button type="button" id="manualLocation" class="btn btn-outline">📌 Set Manually</button>
+                        </div>
+                        <div id="locationStatus" class="location-status"></div>
+                        <div id="locationMap" class="mini-map hidden"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Register Helper</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Traffic Report Tab -->
+        <div id="traffic-tab" class="tab-content">
+            <div class="form-container">
+                <h2>Report Traffic Issue</h2>
+                <form id="trafficForm" class="form">
+                    <div class="form-group">
+                        <label for="trafficType">Type of Traffic Issue *</label>
+                        <select id="trafficType" required>
+                            <option value="">Select Issue Type</option>
+                            <option value="accident">🚗 Accident</option>
+                            <option value="roadblock">🚧 Roadblock</option>
+                            <option value="jam">🚦 Traffic Jam</option>
+                            <option value="waterlogging">🌊 Waterlogging</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="severity">Severity *</label>
+                        <select id="severity" required>
+                            <option value="">Select Severity</option>
+                            <option value="low">🟢 Low</option>
+                            <option value="medium">🟡 Medium</option>
+                            <option value="high">🔴 High</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" rows="3" placeholder="Additional details about the traffic issue"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trafficPhoto">Photo (Optional)</label>
+                        <input type="file" id="trafficPhoto" accept="image/*" capture="environment">
+                        <div id="photoPreview" class="photo-preview"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Location</label>
+                        <div class="location-controls">
+                            <button type="button" id="detectTrafficLocation" class="btn btn-secondary">📍 Detect Current Location</button>
+                            <button type="button" id="manualTrafficLocation" class="btn btn-outline">📌 Set Manually</button>
+                        </div>
+                        <div id="trafficLocationStatus" class="location-status"></div>
+                        <div id="trafficLocationMap" class="mini-map hidden"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Report Traffic Issue</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Search Tab -->
+        <div id="search-tab" class="tab-content">
+            <div class="search-container">
+                <h2>Search for Help</h2>
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="searchCategory">Category</label>
+                        <select id="searchCategory">
+                            <option value="all">All Categories</option>
+                            <option value="First Aid / Medical">🏥 First Aid / Medical</option>
+                            <option value="Mechanic / Electrician">🔧 Mechanic / Electrician</option>
+                            <option value="Food / Shelter">🍽️ Food / Shelter</option>
+                            <option value="Water / Transport">🚰 Water / Transport</option>
+                            <option value="Blood Donor">🩸 Blood Donor</option>
+                            <option value="Phone Charging / Power Backup">🔋 Phone Charging / Power</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="searchRadius">Search Radius</label>
+                        <select id="searchRadius">
+                            <option value="1">1 km</option>
+                            <option value="5" selected>5 km</option>
+                            <option value="10">10 km</option>
+                            <option value="25">25 km</option>
+                        </select>
+                    </div>
+                    
+                    <button id="searchHelpers" class="btn btn-primary">🔍 Search</button>
+                </div>
+                
+                <div id="searchResults" class="search-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-storage-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(registration => console.log('SW registered'))
+                .catch(error => console.log('SW registration failed'));
+        }
+    </script>
+</body>
+</html>
+
